@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Setpoint Swimming — Pace-driven Masters training</title>
+<meta name="description" content="Setpoint builds your Masters swim workouts around real pace targets — the exact times to hit and the rest between them. Every length has a number, not a guess." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Archivo+Expanded:wght@700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --deep:#06262e;        /* deep pool base */
+    --water:#0b3d44;        /* panel water */
+    --water-2:#0e4a52;      /* raised panel */
+    --cyan:#1ec8cf;         /* lane cyan */
+    --coral:#ff5436;        /* send-off coral */
+    --coral-soft:#ff7a5f;
+    --bone:#eef5f3;         /* primary text */
+    --muted:#7fa6a6;        /* secondary text */
+    --line:rgba(126,166,166,.22);
+    --maxw:1140px;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--deep);
+    color:var(--bone);
+    font-family:"Archivo",system-ui,sans-serif;
+    font-size:18px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+  .section{padding:96px 0}
+
+  /* ---- shared type ---- */
+  .eyebrow{
+    font-family:"Space Mono",monospace;
+    font-size:.72rem;
+    letter-spacing:.28em;
+    text-transform:uppercase;
+    color:var(--cyan);
+    display:inline-block;
+    margin-bottom:22px;
+  }
+  .display{
+    font-family:"Archivo Expanded","Archivo",sans-serif;
+    font-weight:900;
+    line-height:.96;
+    letter-spacing:-.01em;
+    text-transform:uppercase;
+  }
+  h2.head{
+    font-family:"Archivo Expanded","Archivo",sans-serif;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:-.01em;
+    line-height:1.0;
+    font-size:clamp(1.9rem,4.4vw,3.1rem);
+    margin-bottom:18px;
+  }
+  p.lede{font-size:1.12rem;color:#cfe0de;max-width:60ch}
+  .data{font-family:"Space Mono",monospace}
+
+  /* ---- lane-line divider ---- */
+  .lanes{height:0;border:0;border-top:2px solid var(--line);position:relative;max-width:var(--maxw);margin:0 auto}
+  .lanes::after{content:"";position:absolute;left:0;right:0;top:5px;border-top:2px solid var(--line)}
+
+  /* ---- top bar ---- */
+  header.bar{
+    position:sticky;top:0;z-index:40;
+    background:rgba(6,38,46,.82);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .bar-in{display:flex;align-items:center;justify-content:space-between;height:66px}
+  .logo{font-family:"Archivo Expanded";font-weight:900;text-transform:uppercase;letter-spacing:-.01em;font-size:1.18rem;display:flex;align-items:center;gap:11px;white-space:nowrap}
+  .logo .dot{width:13px;height:13px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 4px rgba(255,84,54,.18)}
+  .tag{font-family:"Space Mono",monospace;font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;color:var(--coral-soft);border:1px solid rgba(255,84,54,.45);border-radius:999px;padding:6px 13px;text-decoration:none;transition:background .2s}
+  .tag:hover{background:rgba(255,84,54,.12)}
+
+  /* ---- hero ---- */
+  .hero{padding-top:74px;padding-bottom:30px}
+  .hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:54px;align-items:center}
+  .hero h1{font-size:clamp(2.7rem,7.4vw,5.6rem)}
+  .hero h1 .alt{color:var(--coral);display:block}
+  .hero p{margin-top:26px;font-size:1.18rem;color:#cfe0de;max-width:46ch}
+  .hero .meta{margin-top:34px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .pill{font-family:"Space Mono",monospace;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;padding:11px 16px;border-radius:999px}
+  .pill.solid{background:var(--coral);color:#1a0a06;font-weight:700}
+  .pill.ghost{border:1px solid var(--line);color:var(--muted)}
+  .scrolllink{font-family:"Space Mono",monospace;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);text-decoration:none;border-bottom:1px solid transparent;transition:border-color .2s}
+  .scrolllink:hover,.scrolllink:focus-visible{border-color:var(--cyan)}
+
+  /* ---- pace clock ---- */
+  .clockwrap{justify-self:center;width:100%;max-width:380px;aspect-ratio:1;position:relative}
+  .clockwrap svg{width:100%;height:100%;display:block;filter:drop-shadow(0 24px 60px rgba(0,0,0,.45))}
+  .clock-caption{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font-family:"Space Mono",monospace;font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+
+  /* ---- manifesto ---- */
+  .manifesto{background:var(--water);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .manifesto .eyebrow{color:var(--coral-soft)}
+  .mline{font-family:"Archivo Expanded","Archivo",sans-serif;font-weight:900;text-transform:uppercase;line-height:.98;letter-spacing:-.01em;font-size:clamp(2.1rem,6vw,4.4rem)}
+  .mline .hl{color:var(--coral)}
+  .msub{margin-top:26px;font-size:1.12rem;color:#cfe0de;max-width:62ch}
+
+  /* ---- value row ---- */
+  .vals{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:46px}
+  .val{background:var(--water);padding:28px 26px}
+  .val h3{font-family:"Archivo Expanded";font-weight:800;text-transform:uppercase;font-size:1.02rem;letter-spacing:-.01em;margin-bottom:9px}
+  .val p{font-size:.97rem;color:var(--muted)}
+  .val .num{font-family:"Space Mono";color:var(--cyan);font-size:.74rem;letter-spacing:.2em;display:block;margin-bottom:14px}
+
+  /* ---- loop ---- */
+  .loopwrap{background:var(--water);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:42px}
+  .step{padding:30px 26px 30px 0;border-left:1px solid var(--line);padding-left:26px;position:relative}
+  .step:first-child{border-left-color:var(--coral)}
+  .step .sn{font-family:"Space Mono";font-weight:700;color:var(--coral);font-size:.82rem;letter-spacing:.18em;display:block;margin-bottom:16px}
+  .step h3{font-family:"Archivo Expanded";font-weight:800;text-transform:uppercase;font-size:1.05rem;letter-spacing:-.01em;margin-bottom:10px}
+  .step p{font-size:.95rem;color:var(--muted)}
+  .loopnote{margin-top:30px;font-family:"Space Mono";font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);display:flex;align-items:center;gap:12px}
+  .loopnote .arc{width:30px;height:14px;border:2px solid var(--cyan);border-bottom:0;border-radius:30px 30px 0 0}
+
+  /* ---- the set / whiteboard ---- */
+  .setgrid{display:grid;grid-template-columns:.85fr 1.15fr;gap:54px;align-items:center}
+  .board{
+    background:linear-gradient(180deg,var(--water-2),var(--water));
+    border:1px solid var(--line);border-radius:16px;
+    padding:30px 32px;
+    box-shadow:0 24px 60px rgba(0,0,0,.4);
+  }
+  .board .brow{display:flex;justify-content:space-between;align-items:baseline;padding:13px 0;border-bottom:1px dashed var(--line)}
+  .board .brow:last-child{border-bottom:0}
+  .board .blabel{font-family:"Space Mono";font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan)}
+  .board .bset{font-family:"Space Mono";font-size:1.02rem;color:var(--bone)}
+  .board .bset em{color:var(--coral);font-style:normal;font-weight:700}
+  .board .btop{font-family:"Archivo Expanded";font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:.86rem;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between}
+  .setcap{font-family:"Space Mono";font-size:.82rem;color:var(--muted);margin-top:22px;line-height:1.7}
+
+  /* ---- coach ---- */
+  .coach{background:var(--water);border-top:1px solid var(--line)}
+  .coach .head{max-width:18ch}
+  .coach p.lede{margin-top:6px}
+
+  /* ---- signup ---- */
+  .signup{border-top:1px solid var(--line)}
+  .signform{display:flex;gap:12px;margin-top:30px;max-width:520px;flex-wrap:wrap}
+  .signform input{flex:1;min-width:230px;background:var(--water);border:1px solid var(--line);border-radius:10px;padding:15px 18px;color:var(--bone);font-family:"Archivo",sans-serif;font-size:1rem}
+  .signform input::placeholder{color:var(--muted)}
+  .signform input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-color:var(--cyan)}
+  .signform button{background:var(--coral);color:#1a0a06;font-family:"Space Mono",monospace;font-weight:700;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;border:0;border-radius:10px;padding:0 26px;min-height:52px;cursor:pointer;transition:background .2s,transform .12s}
+  .signform button:hover{background:var(--coral-soft)}
+  .signform button:active{transform:translateY(1px)}
+  .signform button:disabled{opacity:.6;cursor:default}
+  .formnote{margin-top:16px;font-family:"Space Mono",monospace;font-size:.82rem;letter-spacing:.03em;min-height:1.2em}
+  .formnote.ok{color:var(--cyan)}
+  .formnote.warn{color:var(--coral-soft)}
+
+  /* ---- footer ---- */
+  footer{padding:54px 0 64px;border-top:1px solid var(--line)}
+  .foot-in{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+  footer .logo{font-size:1.05rem}
+  .foot-meta{font-family:"Space Mono";font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:right;line-height:2}
+
+  /* ---- responsive ---- */
+  @media (max-width:860px){
+    .hero-grid{grid-template-columns:1fr;gap:8px}
+    .clockwrap{max-width:300px;margin-bottom:18px;order:-1}
+    .vals{grid-template-columns:1fr}
+    .steps{grid-template-columns:1fr 1fr}
+    .setgrid{grid-template-columns:1fr;gap:34px}
+    .section{padding:68px 0}
+  }
+  @media (max-width:520px){
+    body{font-size:17px}
+    .logo{font-size:.84rem}
+    .tag{display:none}
+    .steps{grid-template-columns:1fr}
+    .step{padding:22px 0 22px 22px}
+    .foot-in{flex-direction:column;align-items:flex-start}
+    .foot-meta{text-align:left}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+  }
+  :focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:3px}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <div class="logo"><span class="dot"></span>Setpoint Swimming</div>
+    <a class="tag" href="#signup">Launching soon</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero wrap">
+  <div class="hero-grid">
+    <div>
+      <span class="eyebrow">Masters Swim · Pace-Driven</span>
+      <h1 class="display">Find your setpoint.<span class="alt">Then push it.</span></h1>
+      <p>Setpoint builds your workouts around real pace targets — the exact times to hit and the rest between them. Every length has a number, not a guess.</p>
+      <div class="meta">
+        <span class="pill solid">Built for swimmers who race</span>
+        <a class="scrolllink" href="#loop">See how it works ↓</a>
+      </div>
+    </div>
+
+    <div class="clockwrap">
+      <svg viewBox="0 0 240 264" role="img" aria-label="A digital stopwatch counting up toward a send-off time, with a coral ring filling to the target">
+        <!-- crown + side buttons -->
+        <rect x="111" y="16" width="18" height="16" rx="4" fill="#9fb6b6"/>
+        <rect x="116" y="7" width="8" height="11" rx="3" fill="#cfe0de"/>
+        <rect x="79" y="23" width="16" height="9" rx="4" transform="rotate(-32 87 27)" fill="#7e9a9a"/>
+        <rect x="145" y="23" width="16" height="9" rx="4" transform="rotate(32 153 27)" fill="#7e9a9a"/>
+        <!-- body -->
+        <circle cx="120" cy="142" r="102" fill="none" stroke="rgba(126,166,166,.30)" stroke-width="3"/>
+        <circle cx="120" cy="142" r="93" fill="#0a363d" stroke="rgba(126,166,166,.16)" stroke-width="1"/>
+        <!-- ring track + coral progress to the send-off -->
+        <g transform="rotate(-90 120 142)">
+          <circle cx="120" cy="142" r="86" fill="none" stroke="rgba(126,166,166,.18)" stroke-width="6"/>
+          <circle id="swRing" cx="120" cy="142" r="86" fill="none" stroke="#ff5436" stroke-width="6" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540.35"/>
+        </g>
+        <!-- send-off target tick at top -->
+        <line x1="120" y1="48" x2="120" y2="62" stroke="#ff5436" stroke-width="3" stroke-linecap="round"/>
+        <!-- digital readout -->
+        <text id="swTop" x="120" y="126" text-anchor="middle" font-family="Space Mono, monospace" font-size="9" letter-spacing="1.5" fill="#7fa6a6">SEND-OFF · 1:30</text>
+        <text id="swTime" x="120" y="159" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="34" fill="#eef5f3">0:00.0</text>
+        <text id="swRep" x="120" y="183" text-anchor="middle" font-family="Space Mono, monospace" font-size="9.5" letter-spacing="1.5" fill="#ff7a5f">REP 1 / 8</text>
+      </svg>
+      <span class="clock-caption">The clock's always running. Send off on the pace.</span>
+    </div>
+  </div>
+</section>
+
+<!-- MANIFESTO -->
+<section class="manifesto">
+  <div class="section wrap">
+    <span class="eyebrow">No junk yards</span>
+    <p class="mline">You can't swim <span class="hl">faster</span><br/>unless you swim <span class="hl">faster</span>.</p>
+    <p class="msub">Up to half a Masters workout vanishes into warmup, drills, and warm-down. Setpoint trims the filler and spends your time at the paces that actually move your number.</p>
+  </div>
+</section>
+
+<!-- WHAT IT IS -->
+<section class="section wrap">
+  <span class="eyebrow">What it is</span>
+  <h2 class="head">Coached structure,<br/>generated for you.</h2>
+  <p class="lede">Most Masters swimmers grind the same tired sets at the same comfortable pace. Setpoint takes your real times and writes the whole workout — warmup to main set — with send-offs tuned to where you actually are. Then it nudges them as you get faster.</p>
+
+  <div class="vals">
+    <div class="val">
+      <span class="num">01 / PACE</span>
+      <h3>Targets that fit you</h3>
+      <p>Every interval is anchored to your own best times, not a one-size template.</p>
+    </div>
+    <div class="val">
+      <span class="num">02 / REST</span>
+      <h3>Send-offs that hold you</h3>
+      <p>The clock keeps you honest. Tight enough to work, real enough to finish.</p>
+    </div>
+    <div class="val">
+      <span class="num">03 / PROGRESS</span>
+      <h3>Sets that move up</h3>
+      <p>Hit your numbers and the numbers get harder. The setpoint follows you.</p>
+    </div>
+  </div>
+</section>
+
+<!-- THE LOOP -->
+<section class="loopwrap" id="loop">
+  <div class="section wrap">
+    <span class="eyebrow">The loop</span>
+    <h2 class="head">A setpoint is a target<br/>you drive toward.</h2>
+    <p class="lede">Same idea here. Four steps, on repeat — your training closes the loop on your goal pace.</p>
+
+    <div class="steps">
+      <div class="step">
+        <span class="sn">01</span>
+        <h3>Set your baseline</h3>
+        <p>Your best times by stroke become the pace anchors everything is built from.</p>
+      </div>
+      <div class="step">
+        <span class="sn">02</span>
+        <h3>Get your set</h3>
+        <p>A full workout built to those numbers, formatted to read straight off the wall.</p>
+      </div>
+      <div class="step">
+        <span class="sn">03</span>
+        <h3>Swim it</h3>
+        <p>Every rep has a target time and a send-off. You race the clock, not the lane next to you.</p>
+      </div>
+      <div class="step">
+        <span class="sn">04</span>
+        <h3>Recalibrate</h3>
+        <p>As you get faster, your setpoint moves up — and the loop starts again.</p>
+      </div>
+    </div>
+    <div class="loopnote"><span class="arc"></span> 04 feeds back into 01</div>
+  </div>
+</section>
+
+<!-- THE SET -->
+<section class="section wrap">
+  <div class="setgrid">
+    <div>
+      <span class="eyebrow">A setpoint set</span>
+      <h2 class="head">Reads like<br/>the whiteboard.</h2>
+      <p class="lede">No app-speak, no clutter. Just the set, the pace, and the clock — the way a coach would write it on the wall.</p>
+    </div>
+
+    <div class="board" aria-label="Example workout set">
+      <div class="btop"><span>Short course · yards</span><span>≈ 2,800</span></div>
+
+      <div class="brow"><span class="blabel">Warm up</span><span class="bset">300 swim · 200 kick · 100 drill</span></div>
+      <div class="brow"><span class="blabel">Pre set</span><span class="bset">8 × 50 <em>@ :55</em> · desc 1–4 / 5–8</span></div>
+      <div class="brow"><span class="blabel">Main</span><span class="bset">4 × 200 <em>@ 3:15</em> · hold base</span></div>
+      <div class="brow"><span class="blabel">Threshold</span><span class="bset">6 × 100 <em>@ 1:40</em> · base −5</span></div>
+      <div class="brow"><span class="blabel">Down</span><span class="bset">200 easy</span></div>
+
+      <p class="setcap">Times scale to your base pace. This one's built on a 1:30 base — yours is built on yours.</p>
+    </div>
+  </div>
+</section>
+
+<!-- COACH -->
+<section class="coach">
+  <div class="section wrap">
+    <span class="eyebrow">Who's behind it</span>
+    <h2 class="head">Written by a coach on the deck.</h2>
+    <p class="lede">Setpoint comes out of real Masters coaching — actual swimmers, actual sets, every week — not a studio guessing at what swimming is. The structure works because it's the structure that already works in the water.</p>
+  </div>
+</section>
+
+<!-- SIGN UP -->
+<section class="signup" id="signup">
+  <div class="section wrap">
+    <span class="eyebrow">Be first in the lane</span>
+    <h2 class="head">Get on the list.</h2>
+    <p class="lede">Setpoint Swimming is launching soon. Drop your email and we'll send you the details — early access, first sets, and nothing else.</p>
+    <form id="signupForm" class="signform" action="https://formspree.io/f/xrewazqj" method="POST">
+      <input type="email" name="email" required placeholder="you@email.com" autocomplete="email" aria-label="Email address" />
+      <button type="submit">Notify me</button>
+    </form>
+    <p class="formnote" id="formNote" role="status" aria-live="polite"></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-in">
+    <div>
+      <div class="logo"><span class="dot"></span>Setpoint Swimming</div>
+      <p style="color:var(--muted);font-size:.95rem;margin-top:10px;max-width:34ch">Pace-driven training for Masters swimmers who still race the clock.</p>
+    </div>
+    <div class="foot-meta">
+      Launching soon<br/>
+      © <span id="yr"></span> Setpoint Swimming
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Live digital stopwatch: counts up toward the send-off, ring fills to the target.
+  (function(){
+    var t=document.getElementById('swTime'),
+        rep=document.getElementById('swRep'),
+        ring=document.getElementById('swRing');
+    if(!t) return;
+    var C=540.35, SEND=90.0, CYCLE=4200;
+    function fmt(s){var m=Math.floor(s/60),sec=s-m*60;return m+':'+(sec<10?'0':'')+sec.toFixed(1);}
+    if(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches){
+      t.textContent=fmt(83.4);
+      ring.setAttribute('stroke-dashoffset',(C*(1-83.4/SEND)).toFixed(1));
+      rep.textContent='REP 4 / 8';
+      return;
+    }
+    var start=null;
+    function frame(ts){
+      if(start===null) start=ts;
+      var el=ts-start, prog=(el%CYCLE)/CYCLE;
+      t.textContent=fmt(prog*SEND);
+      ring.setAttribute('stroke-dashoffset',(C*(1-prog)).toFixed(1));
+      rep.textContent='REP '+((Math.floor(el/CYCLE)%8)+1)+' / 8';
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+  // Signup: AJAX submit so the swimmer stays on the page and sees confirmation.
+  (function(){
+    var f=document.getElementById('signupForm'), note=document.getElementById('formNote');
+    if(!f) return;
+    f.addEventListener('submit', function(e){
+      e.preventDefault();
+      if(f.getAttribute('action').indexOf('YOUR_FORM_ID')>-1){
+        note.textContent='Form endpoint not connected yet — add your Formspree ID to go live.';
+        note.className='formnote warn'; return;
+      }
+      var btn=f.querySelector('button'); var orig=btn.textContent;
+      btn.disabled=true; btn.textContent='Sending…';
+      fetch(f.getAttribute('action'),{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}})
+        .then(function(r){
+          if(r.ok){ f.reset(); note.textContent="You're on the list. We'll be in touch."; note.className='formnote ok'; }
+          else { note.textContent='Something went wrong — please try again.'; note.className='formnote warn'; }
+        })
+        .catch(function(){ note.textContent='Network error — please try again.'; note.className='formnote warn'; })
+        .finally(function(){ btn.disabled=false; btn.textContent=orig; });
+    });
+  })();
+
+  document.getElementById('yr').textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>
